@@ -1,0 +1,11 @@
+image: gitpod/workspace-rust
+tasks:
+  - name: throng
+    init: |
+      curl -fsSL -o /tmp/throng.tgz https://github.com/Mattbusel/throng/releases/latest/download/throng-x86_64-unknown-linux-musl.tar.gz
+      mkdir -p "$HOME/.local/bin" && tar -xzf /tmp/throng.tgz -C /tmp && install -m 0755 /tmp/throng-x86_64-unknown-linux-musl/throng "$HOME/.local/bin/throng"
+    command: |
+      export PATH="$HOME/.local/bin:$PATH"
+      throng --version
+      throng check
+      echo "Next: throng run --goal \"\$(cat TASK.md)\" --agents 3"

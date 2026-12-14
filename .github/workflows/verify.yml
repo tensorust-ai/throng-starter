@@ -1,0 +1,32 @@
+name: template works
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  devcontainer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the dev container and run throng check inside it
+        uses: devcontainers/ci@v0.3
+        with:
+          runCmd: throng --version && throng check | tee /tmp/check.log && grep -q '^PASS' /tmp/check.log
+          push: never
+  gitpod-steps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: run the .gitpod.yml init and command steps
+        run: |
+          python3 - <<'PY' > /tmp/steps.sh
+          import re
+          src = open(".gitpod.yml").read()
+          blocks = re.findall(r"(?:init|command): \|\n((?:      .*\n?)+)", src)
+          print("set -e")
+          for b in blocks:
+              print("\n".join(l[6:] for l in b.splitlines()))
+          PY
+          bash /tmp/steps.sh | tee /tmp/gp.log
+          grep -q '^PASS' /tmp/gp.log
